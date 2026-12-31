@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YapFlick Open Source demo</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; font: 17px/1.5 system-ui, sans-serif; }
+  body { max-width: 42rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { font-size: 1.7rem; margin-bottom: 0; }
+  h2 { font-size: 1.15rem; margin: 2.2rem 0 .4rem; }
+  p { margin: .4rem 0 .8rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  button, select { font: inherit; padding: .45rem .9rem; border: 1px solid #8888; border-radius: .5rem; background: #8882; color: inherit; cursor: pointer; }
+  button:hover { background: #8884; }
+  button:disabled { opacity: .5; cursor: default; }
+  output { display: block; min-height: 1.5em; margin-top: .6rem; }
+</style>
+<h1>YapFlick Open Source</h1>
+<p>Everything on this page runs in your browser. No file is uploaded.</p>
+
+<h2>Interface sounds</h2>
+<div class="row" id="sounds"></div>
+
+<h2>Voice styles</h2>
+<p>Choose a short recording of one person speaking.</p>
+<div class="row">
+  <input type="file" id="voice" accept="audio/*" aria-label="Voice recording">
+  <select id="style" aria-label="Voice style"></select>
+  <button id="say" disabled>Play</button>
+</div>
+<output id="voice-note"></output>
+
+<h2>Zip and file store</h2>
+<p>Choose files to keep in this browser. They will still be here after a reload.</p>
+<div class="row">
+  <input type="file" id="files" multiple aria-label="Files to keep">
+  <button id="download">Download as zip</button>
+  <button id="clear">Delete all</button>
+</div>
+<output id="file-note"></output>
+
+<script type="module">
+  import { createBlobStore } from '/dist/blob-store.js'
+  import { playSound, soundNames } from '/dist/ui-sounds.js'
+  import { applyVoiceStyle, voiceStyles } from '/dist/voice-fx.js'
+  import { zip } from '/dist/zip.js'
+
+  const $ = (id) => document.getElementById(id)
+  let context
+  const audio = async () => { context ??= new AudioContext(); await context.resume(); return context }
+
+  for (const name of soundNames) {
+    const button = document.createElement('button')
+    button.textContent = name
+    button.onclick = async () => playSound(await audio(), name)
+    $('sounds').append(button)
+  }
+
+  let voice
+  for (const name of Object.keys(voiceStyles)) $('style').add(new Option(name))
+  $('voice').onchange = async () => {
+    const [file] = $('voice').files
+    voice = null
+    $('say').disabled = true
+    if (!file) return
+    try {
+      voice = await (await audio()).decodeAudioData(await file.arrayBuffer())
+      $('say').disabled = false
+      $('voice-note').textContent = `${file.name} is ready.`
+    } catch { $('voice-note').textContent = 'This browser cannot read that file. Try a WAV or MP3.' }
+  }
+  $('say').onclick = async () => {
+    const c = await audio()
+    const samples = applyVoiceStyle(voice.getChannelData(0), voice.sampleRate, $('style').value)
+    if (!samples.length) { $('voice-note').textContent = 'That recording is silent.'; return }
+    const buffer = c.createBuffer(1, samples.length, voice.sampleRate)
+    buffer.copyToChannel(samples, 0)
+    const source = c.createBufferSource()
+    source.buffer = buffer
+    source.connect(c.destination)
+    source.start()
+  }
+
+  const store = createBlobStore({ database: 'yapflick-open-source-demo' })
+  const show = async (note = '') => {
+    const names = await store.keys()
+    $('file-note').textContent = `${note} ${names.length ? 'Kept: ' + names.join(', ') : 'Nothing is kept yet.'}`.trim()
+    $('download').disabled = $('clear').disabled = !names.length
+  }
+  $('files').onchange = async () => {
+    let kept = true
+    for (const file of $('files').files) kept = (await store.put(file.name, file)) && kept
+    show(kept ? '' : 'There was no room to save, so some files last until you close this page.')
+  }
+  $('download').onclick = async () => {
+    const entries = []
+    for (const name of await store.keys()) entries.push({ name, blob: await store.get(name) })
+    try {
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(await zip(entries))
+      link.download = 'files.zip'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+    } catch (error) { show(error.message) }
+  }
+  $('clear').onclick = async () => { for (const name of await store.keys()) await store.delete(name); show() }
+  show()
+</script>
+</html>

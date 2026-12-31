@@ -1,0 +1,10 @@
+node_modules
+dist
+*.tgz
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+sourcemap.json
+.env*
+.DS_Store

@@ -1,0 +1,19 @@
+name: Bug report
+description: Something does not work as the documentation says
+labels: [bug]
+body:
+  - type: input
+    id: module
+    attributes: { label: Module, placeholder: "zip or PathTrack" }
+    validations: { required: true }
+  - type: textarea
+    id: happened
+    attributes: { label: What happened, description: Include any error message. }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: How to make it happen, description: The smallest piece of code that shows it. }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Where, placeholder: "Chrome 150 on Windows, Node 22, or Roblox Studio" }

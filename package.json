@@ -1,0 +1,73 @@
+{
+  "name": "@yapflick/open-source",
+  "version": "0.1.0",
+  "description": "Small, dependency-free browser media tools, and Luau modules for Roblox.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yapflick/yapflick-open-source.git"
+  },
+  "keywords": [
+    "zip",
+    "indexeddb",
+    "web-audio",
+    "audio-dsp",
+    "media-licensing",
+    "roblox",
+    "luau"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "roblox/src",
+    "docs"
+  ],
+  "bin": {
+    "media-ledger": "dist/media-ledger-cli.js"
+  },
+  "exports": {
+    "./zip": {
+      "types": "./dist/zip.d.ts",
+      "default": "./dist/zip.js"
+    },
+    "./blob-store": {
+      "types": "./dist/blob-store.d.ts",
+      "default": "./dist/blob-store.js"
+    },
+    "./voice-fx": {
+      "types": "./dist/voice-fx.d.ts",
+      "default": "./dist/voice-fx.js"
+    },
+    "./delivery": {
+      "types": "./dist/delivery.d.ts",
+      "default": "./dist/delivery.js"
+    },
+    "./ui-sounds": {
+      "types": "./dist/ui-sounds.d.ts",
+      "default": "./dist/ui-sounds.js"
+    },
+    "./media-ledger": {
+      "types": "./dist/media-ledger.d.ts",
+      "default": "./dist/media-ledger.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "node --test \"web/test/*.test.ts\"",
+    "test:browser": "npm run build && node web/test/browser.mjs",
+    "test:roblox": "lune run roblox/tests/run",
+    "demo": "npm run build && node examples/web/serve.mjs",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "fake-indexeddb": "^6.2.9",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}

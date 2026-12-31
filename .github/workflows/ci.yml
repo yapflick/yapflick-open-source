@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:browser
+  roblox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Lune
+        run: |
+          curl -sSfLo lune.zip https://github.com/lune-org/lune/releases/download/v0.10.4/lune-0.10.4-linux-x86_64.zip
+          echo "ffba0bd404ae078c9543ef5ac12479938a741aab255768a11a08517ae963b288  lune.zip" | sha256sum --check
+          unzip -q lune.zip -d "$RUNNER_TEMP/lune"
+          rm lune.zip
+      - run: '"$RUNNER_TEMP/lune/lune" run roblox/tests/run'

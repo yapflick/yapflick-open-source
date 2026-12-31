@@ -1,0 +1,14 @@
+{
+  "waves.svg": {
+    "status": "approved",
+    "source": "Drawn for this example",
+    "licence": "MIT, same as this repository",
+    "credit": ""
+  },
+  "dunes.svg": {
+    "status": "unchecked",
+    "source": "",
+    "licence": "",
+    "credit": ""
+  }
+}
